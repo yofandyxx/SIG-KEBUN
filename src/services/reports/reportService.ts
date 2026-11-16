@@ -1,0 +1,15 @@
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
+import { dashboardStats, listPlantations } from '../plantation/plantationService';
+
+export async function createPdfReport() {
+  const [stats, rows] = await Promise.all([dashboardStats(), listPlantations()]);
+  const cropRows = stats.crops.filter((crop) => crop.count > 0).map((crop) => `<tr><td>${escapeHtml(crop.name)}</td><td>${crop.count}</td></tr>`).join('');
+  const plantationRows = rows.length ? rows.map((p) => `<tr><td>${escapeHtml(p.code)}</td><td>${escapeHtml(p.name)}</td><td>${escapeHtml(p.crop_name || '-')}</td><td>${escapeHtml(p.owner_name)}</td><td>${escapeHtml(p.address)}</td><td>${p.area_ha.toFixed(3)}</td><td>${p.perimeter_m.toFixed(1)}</td><td>${p.status === 'AKTIF' ? 'Aktif' : 'Tidak aktif'}</td></tr>`).join('') : '<tr><td colspan="8" class="empty">Belum ada data kebun.</td></tr>';
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>@page{margin:18mm 12mm}body{font-family:Arial,sans-serif;color:#17372a;font-size:11px}h1{color:#087a55;margin-bottom:4px}h2{color:#087a55;border-bottom:2px solid #dce7df;padding-bottom:5px;margin-top:22px}.meta,.footer{color:#66776d}.stats{display:flex;gap:8px;margin:12px 0}.stat{flex:1;background:#e8f5ed;border-radius:6px;padding:10px;text-align:center}.stat b{display:block;font-size:18px;color:#087a55;margin-bottom:3px}table{width:100%;border-collapse:collapse;font-size:9px;margin-top:8px}th,td{border:1px solid #cbded2;padding:5px;text-align:left;vertical-align:top}th{background:#e8f5ed}.empty{text-align:center;color:#66776d;padding:18px}.footer{margin-top:24px;font-size:9px}</style></head><body><h1>Laporan SIGKEBUN</h1><p class="meta">Laporan data perkebunan dan statistik spasial<br>Dibuat: ${escapeHtml(new Date().toLocaleString('id-ID'))}</p><h2>Statistik</h2><div class="stats"><div class="stat"><b>${stats.total}</b>Total kebun</div><div class="stat"><b>${stats.area.toFixed(3)}</b>Total luas (ha)</div><div class="stat"><b>${stats.active}</b>Aktif</div><div class="stat"><b>${stats.inactive}</b>Tidak aktif</div></div><table><thead><tr><th>Jenis tanaman</th><th>Jumlah kebun</th></tr></thead><tbody>${cropRows || '<tr><td colspan="2" class="empty">Belum ada statistik tanaman.</td></tr>'}</tbody></table><h2>Daftar Kebun</h2><table><thead><tr><th>Kode</th><th>Nama kebun</th><th>Tanaman</th><th>Pemilik</th><th>Alamat</th><th>Luas (ha)</th><th>Keliling (m)</th><th>Status</th></tr></thead><tbody>${plantationRows}</tbody></table><p class="footer">SIGKEBUN – Sistem Informasi GIS Pemetaan Perkebunan</p></body></html>`;
+  const result = await Print.printToFileAsync({ html });
+  if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(result.uri, { mimeType: 'application/pdf', dialogTitle: 'Laporan SIGKEBUN' });
+  return result.uri;
+}
+
+function escapeHtml(value: string) { return value.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character] || character)); }
