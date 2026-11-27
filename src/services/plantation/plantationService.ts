@@ -7,7 +7,7 @@ export async function listPlantations(search = ''): Promise<Plantation[]> {
   return db.getAllAsync<Plantation>(
     `SELECT p.*, c.name AS crop_name, c.color AS crop_color FROM plantations p
      JOIN crop_types c ON c.id=p.crop_type_id
-     WHERE p.name LIKE ? OR p.code LIKE ? ORDER BY p.updated_at DESC LIMIT 200`,
+     WHERE p.name LIKE ? OR p.code LIKE ? ORDER BY p.updated_at DESC`,
     `%${search}%`, `%${search}%`
   );
 }

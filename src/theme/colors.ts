@@ -1,6 +1,6 @@
 export const colors = {
-  primary: '#087A55', primaryDark: '#075B42', secondary: '#DDF4E9',
-  background: '#F4F7F5', surface: '#FFFFFF', text: '#172B24',
-  muted: '#718078', border: '#E2EAE5', danger: '#C63D3D',
-  warning: '#D68B18', blue: '#3478C7', pale: '#EEF7F1'
+  primary: '#0C8A5B', primaryDark: '#07533C', secondary: '#DDEDE4',
+  background: '#F5F2EA', surface: '#FFFEFA', text: '#1A2922',
+  muted: '#758079', border: '#DCE3DC', danger: '#B94A45',
+  warning: '#C9892E', blue: '#3478C7', pale: '#EDF4EE', ink: '#12352B', contour: '#3C705C', contourSoft: '#315F50'
 };

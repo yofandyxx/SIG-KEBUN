@@ -20,6 +20,14 @@ export async function login(username: string, password: string): Promise<Session
 export async function getSession(): Promise<Session | null> {
   const raw = await AsyncStorage.getItem(SESSION_KEY);
   if (!raw) return null;
-  try { return JSON.parse(raw) as Session; } catch { await AsyncStorage.removeItem(SESSION_KEY); return null; }
+  try {
+    const value: unknown = JSON.parse(raw); const s = value as Partial<Session>;
+    if (!value || typeof value !== 'object' || !Number.isInteger(s.id) || typeof s.username !== 'string' || typeof s.name !== 'string' || (s.role !== 'ADMIN' && s.role !== 'PETUGAS')) throw new Error('Invalid session');
+    const id = s.id as number;
+    const db = await database();
+    const user = await db.getFirstAsync<{id:number;username:string;name:string;role:UserRole}>('SELECT id,username,name,role FROM users WHERE id=? AND username=? AND active=1', id, s.username);
+    if (!user || user.id !== id || user.username !== s.username) throw new Error('Invalid session');
+    return user;
+  } catch { await AsyncStorage.removeItem(SESSION_KEY); return null; }
 }
 export async function logout() { await AsyncStorage.removeItem(SESSION_KEY); }

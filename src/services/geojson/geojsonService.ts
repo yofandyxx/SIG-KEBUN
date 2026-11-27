@@ -34,8 +34,12 @@ export async function importGeoJSON() {
     for(const f of parsed.features){
       try{
         if(f.geometry?.type!=='Polygon'||!Array.isArray(f.geometry.coordinates?.[0])) throw new Error('Geometri bukan Polygon.');
-        const ring=f.geometry.coordinates[0]; const points=ring.slice(0,-1);
-        if (points.length < 3 || points.some((point) => !Array.isArray(point) || point.length < 2 || point.some((value) => typeof value !== 'number'))) throw new Error('Koordinat Polygon tidak valid.');
+        const ring=f.geometry.coordinates[0].map((point) => [Number(point[0]), Number(point[1])] as Position);
+        if (ring.length < 3 || ring.some((point) => !Number.isFinite(point[0]) || !Number.isFinite(point[1]) || point[0] < -180 || point[0] > 180 || point[1] < -90 || point[1] > 90)) throw new Error('Koordinat Polygon tidak valid.');
+        const first=ring[0], last=ring[ring.length-1];
+        const points = first[0]===last[0] && first[1]===last[1] ? ring.slice(0,-1) : ring;
+        if (points.length < 3) throw new Error('Polygon membutuhkan minimal tiga titik.');
+        const closed=[...points, points[0]];
         const m=measurePolygon(points);
         const p=f.properties||{}; const code=String(p.code||'').trim();
         const name=String(p.name||'').trim(); const crop=crops.find(c=>c.name===String(p.crop_type||''))||crops[0];
@@ -44,7 +48,7 @@ export async function importGeoJSON() {
         if(exists){skipped++;continue;}
         const now=new Date().toISOString();
         await db.runAsync(`INSERT INTO plantations(code,name,owner_name,manager_name,crop_type_id,address,status,latitude,longitude,area_m2,area_ha,perimeter_m,polygon_geojson,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-          code,name,String(p.owner_name||'-'),String(p.manager_name||'-'),crop.id,'Impor GeoJSON',p.status==='TIDAK_AKTIF'?'TIDAK_AKTIF':'AKTIF',points[0][1],points[0][0],m.areaM2,m.areaHa,m.perimeterM,JSON.stringify(f.geometry),now,now);
+          code,name,String(p.owner_name||'-'),String(p.manager_name||'-'),crop.id,'Impor GeoJSON',p.status==='TIDAK_AKTIF'?'TIDAK_AKTIF':'AKTIF',points[0][1],points[0][0],m.areaM2,m.areaHa,m.perimeterM,JSON.stringify({...f.geometry,coordinates:[closed]}),now,now);
         imported++;
       }catch{skipped++;}
     }

@@ -5,17 +5,29 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "scheme": "sigkebun",
     "android": {
       "package": "id.ac.sigkebun.mobile",
-      "permissions": ["ACCESS_COARSE_LOCATION", "ACCESS_FINE_LOCATION"]
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
     },
     "plugins": [
       "expo-sqlite",
-      ["expo-location", {
-        "locationWhenInUsePermission": "SIGKEBUN membutuhkan lokasi untuk menandai posisi petugas dan pemetaan kebun."
-      }]
-    ]
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SIGKEBUN membutuhkan lokasi untuk menandai posisi petugas dan pemetaan kebun."
+        }
+      ],
+      "expo-sharing",
+      "expo-font"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "58812c2f-6ad7-489c-ac57-a7a65c739e1f"
+      }
+    }
   }
 }
